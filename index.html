@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bebek Takip">
+<meta name="theme-color" content="#e76f9a">
+<title>Bebek Takip</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{
+  --pembe:#e76f9a; --pembe-acik:#fde7f1; --mavi:#5b8def; --mavi-acik:#e8f0ff;
+  --yesil:#2fa36b; --yesil-acik:#e6f7ee; --sari:#b7791f; --sari-acik:#fff6dd;
+  --kirmizi:#d64545; --kirmizi-acik:#fde8e8; --gri:#6b7280; --metin:#2d2433; --kenar:#f0dbe7;
+  --golge:0 6px 18px rgba(120,60,90,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#fff7fb 0%,#f4f7ff 100%);color:var(--metin);line-height:1.5;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,var(--pembe) 0%,var(--mavi) 100%);color:#fff;padding:18px 20px 16px;padding-top:calc(18px + env(safe-area-inset-top));box-shadow:var(--golge)}
+.ust{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+.avatar{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:28px;flex:0 0 auto}
+header h1{margin:0;font-size:1.25rem;font-weight:700}
+#ustBilgi{opacity:.95;font-size:.93rem;margin-top:2px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--kenar);position:sticky;top:0;z-index:5;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{border:0;background:#f5eef4;color:var(--metin);border-radius:999px;padding:8px 14px;white-space:nowrap;cursor:pointer;font:inherit;font-size:.9rem;font-weight:600;transition:.15s}
+nav button.aktif{background:linear-gradient(135deg,var(--pembe),#f08ab2);color:#fff;box-shadow:0 4px 10px rgba(231,111,154,.35)}
+main{max-width:900px;margin:0 auto;padding:16px}
+.kart{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--golge);border:1px solid #f6e7f0}
+.kart h2{margin:0;font-size:1.08rem}
+.kart-baslik{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.ikon{width:40px;height:40px;border-radius:12px;background:var(--pembe-acik);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+.kart h3{margin:14px 0 6px;font-size:.98rem}
+.kucuk{font-size:.85rem;color:var(--gri)}
+.uyari{background:var(--sari-acik);border:1px solid #f1d27a;border-radius:14px;padding:10px 14px;font-size:.88rem;margin-bottom:14px}
+.acil{background:var(--kirmizi-acik);border:1px solid #f3b4b4;color:#7a1d1d;border-radius:12px;padding:9px 12px;margin-top:10px;font-size:.92rem}
+.ipucu{background:var(--mavi-acik);border-radius:12px;padding:11px 14px;font-size:.95rem}
+.rozet{display:inline-block;background:var(--pembe-acik);color:#9b2d5b;border-radius:999px;padding:3px 11px;font-size:.82rem;font-weight:600;margin:0 6px 6px 0}
+.ilerleme{height:10px;background:#f3e6ee;border-radius:999px;overflow:hidden;margin:6px 0 6px}
+.ilerleme > div{height:100%;background:linear-gradient(90deg,var(--pembe),var(--mavi));border-radius:999px;transition:width .3s}
+.liste{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.madde{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:14px;background:#fbf6fa;border:1px solid #f3e4ee;cursor:pointer;transition:.15s}
+.madde input{display:none}
+.madde .kutu{width:24px;height:24px;border-radius:8px;border:2px solid #e2bfd0;background:#fff;color:transparent;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800;font-size:14px;margin-top:1px}
+.madde.on{background:var(--yesil-acik);border-color:#bfe8d3}
+.madde.on .kutu{background:var(--yesil);border-color:var(--yesil);color:#fff}
+.madde.on .mt{text-decoration:line-through;color:var(--gri)}
+.mt{font-size:.95rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:9px 6px;border-bottom:1px solid #f4e8f0;text-align:left;vertical-align:top}
+th{font-size:.8rem;color:var(--gri);font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid #e4cdd9;border-radius:10px;width:100%;max-width:100%;background:#fff;color:var(--metin)}
+input:focus,select:focus,textarea:focus{outline:2px solid #f3b6d0;border-color:var(--pembe)}
+label{display:block;font-size:.85rem;color:#5a4a63;font-weight:600}
+label > input, label > select{margin-top:4px}
+.satir{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.satir > div{flex:1;min-width:150px}
+.satir > div.dar{flex:0 0 auto;min-width:0}
+.dsel{display:flex;gap:6px;align-items:center}
+.dsel select{flex:1 1 0;min-width:0;padding:9px 6px}
+.dsel select[data-dpart="g"]{flex:0 0 74px}
+.dsel select[data-dpart="y"]{flex:0 0 96px}
+button.btn{background:linear-gradient(135deg,var(--pembe),#f08ab2);color:#fff;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;font:inherit;font-weight:600;box-shadow:0 4px 10px rgba(231,111,154,.3)}
+button.ikinci{background:#fff;color:var(--metin);border:1px solid #e4cdd9;box-shadow:none}
+button.tehlike{background:var(--kirmizi);box-shadow:none}
+button.kucuk-btn{padding:6px 10px;font-size:.85rem}
+.durum{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.d-ok{background:var(--yesil-acik);color:var(--yesil)}
+.d-gec{background:var(--kirmizi-acik);color:var(--kirmizi)}
+.d-yak{background:var(--sari-acik);color:var(--sari)}
+.d-plan{background:#f2f2f5;color:var(--gri)}
+.izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.istatistik{background:linear-gradient(180deg,#fff,#fbf3f8);border:1px solid #f4e3ee;border-radius:14px;padding:14px;text-align:center}
+.buyuk{font-size:1.5rem;font-weight:800;color:var(--metin)}
+.bosluk{height:8px}
+.gel-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gel-kart{position:relative;display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #f1e3ec;border-radius:16px;padding:14px;cursor:pointer;box-shadow:var(--golge);transition:.15s}
+.gel-kart input{display:none}
+.gel-ay{min-width:54px;height:54px;border-radius:14px;background:var(--mavi-acik);color:#2f5bb8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;line-height:1}
+.gel-ay small{font-size:.7rem;font-weight:600}
+.gel-metin{flex:1;font-size:.92rem}
+.etiket{display:inline-block;margin-top:6px;font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px}
+.e-beklenen{background:var(--yesil-acik);color:var(--yesil)}
+.e-yakinda{background:var(--sari-acik);color:var(--sari)}
+.e-sonra{background:#f2f2f5;color:var(--gri)}
+.gel-kart.sonra{opacity:.7}
+.gel-kart.tamam{border-color:#bfe8d3;background:var(--yesil-acik)}
+.gel-onay{width:26px;height:26px;border-radius:50%;border:2px solid #d9c3d0;color:transparent;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+.gel-kart.tamam .gel-onay{background:var(--yesil);border-color:var(--yesil);color:#fff}
+.hat{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #f1e3ec;border-radius:14px;background:#fff;margin-bottom:8px}
+.hat .bilgi{flex:1}
+.anahtar{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:var(--gri);cursor:pointer}
+.anahtar input{width:auto;margin:0}
+.bildirim{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;max-width:440px;width:calc(100% - 32px);background:#fff;border-left:6px solid var(--pembe);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:12px 16px;z-index:50;cursor:pointer;animation:yukari .3s ease}
+.bildirim b{display:block;margin-bottom:2px}
+@keyframes yukari{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.bos-kutu{text-align:center;padding:18px 8px;color:var(--gri)}
+</style>
+</head>
+<body>
+<header>
+  <div class="ust">
+    <div class="avatar">👶</div>
+    <div>
+      <h1>Bebek Takip</h1>
+      <div id="ustBilgi"></div>
+    </div>
+  </div>
+</header>
+<nav id="menu"></nav>
+<main id="gorunum"></main>
+<input type="file" id="ice-aktar" accept="application/json" hidden>
+
+<script>
+/* ============================================================
+   VERİ — Bilgi amaçlıdır. Tıbbi tavsiye değildir.
+   Aşı takvimi: Sağlık Bakanlığı 2026 Ulusal Çocukluk Dönemi Aşılama Takvimi (1 Eylül 2026 güncellemesi).
+   ============================================================ */
+
+const DAY_TIPS = [
+  'Göbek kordonunu kuru ve açık tutun. Kendiliğinden düşmesini bekleyin; üzerine krem veya bandaj koymayın.',
+  'Bebeği her uykuda sırt üstü yatırın. Yatakta yastık, battaniye ve oyuncak olmasın.',
+  'Sarılık belirtilerini izleyin: göz akı ve cildin sararması. Fark ederseniz doktora bildirin.',
+  'Ateşi doğru ölçün. 38°C ve üzeri ateş, 3 aydan küçük bebekte hemen doktor demektir.',
+  'Talep üzerine emzirin; genelde her 2-3 saatte bir. Sık emme süt üretimini destekler.',
+  'Bez değişimlerini kaydedin. Günde yaklaşık 6 ve üzeri ıslak bez genelde iyi bir işarettir.',
+  'Göbek bakımında alkol veya krem gerekmez; temiz ve kuru tutun.',
+  'Doğumdan sonraki ilk muayeneyi doktorunuzun belirttiği zamanda yaptırın.',
+  'Hepatit B doğum aşısının yapıldığını kontrol edin. BCG 2. ay sonunda yapılır. Aşı kartını güvenli bir yerde saklayın.',
+  'Bebeği kat kat giydirmeyin. Odada genelde bir kat fazla giysi yeterlidir.',
+  'Bebeğe dokunmadan önce ellerinizi yıkayın. Ziyaretçileri sınırlamak enfeksiyon riskini azaltır.',
+  'Bebeği sigara dumanından uzak tutun; evde ve arabada sigara içilmesin.',
+  'Göbek kordonu düşmediyse veya kötü kokuyorsa doktora gösterin.',
+  'Dışkı rengini izleyin. Sarı-yeşil yumuşak dışkı normaldir; beyaz veya gri dışkı acil doktor demektir.',
+  'Kilosunu not edin. Doğum kilosuna genelde 10-14 gün içinde dönülür.',
+  'Gündüz aydınlık ve sesli, gece loş ve sakin bir ortam kurarak gece-gündüz farkını öğretmeye başlayın.',
+  'Emzirme veya mama sonrası bebeği nazikçe omuz üstünde tutup gazını çıkarın.',
+  'Siz de dinlenin. Yardım isteyin ve kısa uyku fırsatlarını değerlendirin.',
+  'Bez bölgesini her değişimde ılık suyla temizleyip iyice kurulayın.',
+  'Ağlamanın nedenlerini kontrol edin: açlık, bez, gaz, sıcaklık, yorgunluk veya kucaklanma isteği.',
+  'Banyoyu haftada birkaç kez yapmak yeterlidir. Suyun sıcaklığını dirseğinizle kontrol edin.',
+  'Göz akıntısı varsa temiz pamukla dıştan doğru silin ve doktora sorun.',
+  'Gündüz uykusu için ortam loş olabilir; tamamen karanlık olması gerekmez.',
+  'Hava değişimlerinden ve kalabalık yerlerden bebeği koruyun; yakın temasta olanların sağlığına dikkat edin.',
+  'Bebeği sıkı sarmayın. Kalça gelişimi için bacakların serbest hareket etmesine izin verin.',
+  'Uyanıkken karın üstü zaman geçirin; bu boyun ve omuz kaslarını güçlendirir. Uyurken yüzüstü yatırmayın.',
+  'Bebeğinizle konuşun, şarkı söyleyin, yüz ifadelerini taklit edin. Ses ve tepki gelişimini destekler.',
+  'Yenidoğan döneminin sonuna yaklaşıyorsunuz. Kilo, bez sayısı ve uyku düzenini gözden geçirin.',
+  'Bu ayın sonunda ilk ay kontrolünü ve doktorun istediği tetkikleri yaptırdığınızdan emin olun.'
+];
+
+const STAGES = [
+  { ad:'Yenidoğan (0-1 ay)', min:0,
+    uyku:'Günde yaklaşık 14-17 saat, kısa aralıklarla. Gece-gündüz farkı henüz oturmamıştır.',
+    beslenme:'Talebe göre, yaklaşık her 2-3 saatte bir emzirme veya mama.',
+    yapilacak:[
+      'İlk muayene ve kalça kontrolünü doktorunuzun belirlediği zamanda yaptırın',
+      'Bebeği her uykuda sırt üstü yatırın; yatağı düz ve boş tutun',
+      'Sarılık ve ateş belirtilerini izleyin (ateş 38°C ve üzeri ise hemen doktor)',
+      'Bez ve kilo kaydı tutun (Beslenme ve Bakım sekmesi)',
+      'Hepatit B doğum aşısının yapıldığını Aşılar sekmesinden kontrol edin'
+    ],
+    oneri:[
+      'Bebeğinizi sık kucaklayın; ten teması bebeği sakinleştirir.',
+      'Uykuya dalmadan önce bezini, açlığını ve sıcaklığını kontrol edin.',
+      'Emzirme veya mama sonrası gazını çıkarması için dik tutun.'
+    ]},
+  { ad:'1-2 aylık', min:30,
+    uyku:'Günde yaklaşık 14-17 saat. Gündüzde 4-5 kısa uyku; gece sık uyanma normaldir.',
+    beslenme:'Talebe göre sık emzirme veya mama. Büyüme atakları sırasında daha sık istenebilir.',
+    yapilacak:[
+      'Aşı takvimini doktorunuzla birlikte gözden geçirin',
+      'Uyanıkken karın üstü oyun: günde birkaç kez 2-5 dakika',
+      'Ağlama saatlerini not edin; kolik ve gaz takibi yapın',
+      'Bebeğinizle göz teması kurun, sesli konuşun, şarkı söyleyin',
+      'Burun ve göz temizliğini temiz pamukla nazikçe yapın'
+    ],
+    oneri:[
+      'Bebeğin sesine ve yüzünüze verdiği tepkileri gözlemleyin.',
+      'Loş ve sakin bir ortam gece uykusunu kolaylaştırır.',
+      'Gülümsemelerine gülümseyerek karşılık verin; bu iletişimi güçlendirir.'
+    ]},
+  { ad:'2-3 aylık', min:60,
+    uyku:'Günde yaklaşık 14-16 saat. Gece uykusu biraz uzayabilir; gündüzde 3-4 kısa uyku.',
+    beslenme:'Düzenli emzirme veya mama. Kilo alımını ve bez sayısını takip edin.',
+    yapilacak:[
+      '2. ay aşıları: BCG, Altılı karma 1. doz ve KPA 1. doz (doktor takvimine göre)',
+      'Rota aşısı resmi takvimde yer almıyor; isterseniz doktorunuza sorabilirsiniz',
+      'Baş kontrolü için karın üstü zamanı artırın',
+      'Ilık suyla kısa banyo rutini başlatın',
+      'Kolik ve reflüde emzirme sonrası dik tutmayı uygulayın'
+    ],
+    oneri:[
+      'Bebeğinizin sesli tepkilerine (gıgırdama) karşılık verin.',
+      'Yüz yüze konuşma bebeğin dil gelişimini destekler.',
+      'Aynı saatte küçük bir uyku rutini oluşturmaya başlayabilirsiniz.'
+    ]},
+  { ad:'3-4 aylık', min:90,
+    uyku:'Günde yaklaşık 14-16 saat. 4. ayda uyku gerilemesi görülebilir: 2-4 hafta süren sık uyanmalar normaldir.',
+    beslenme:'Talebe göre emzirme veya mama. Ek gıdaya henüz başlanmaz; doktorunuzla planlayın.',
+    yapilacak:[
+      '4. ay aşıları: Altılı karma 2. doz ve KPA 2. doz (doktor takvimine göre)',
+      'Sakin uyku rutini: banyo, masaj, loş ışık, aynı şarkı',
+      'Başını dik tutma ve oyuncağa uzanma gelişimini destekleyin',
+      'Demir ve ek gıda konusunu doktorunuzla planlayın',
+      'Gelişim sekmesinden bu dönemin becerilerini takip edin'
+    ],
+    oneri:[
+      'Oyuncakları değiştirerek ilgisini canlı tutun.',
+      'Sosyal gülümsemelere sevgiyle karşılık verin.',
+      'Gündüz aydınlık, gece karanlık ortam gece uykusunu öğretir.'
+    ]},
+  { ad:'4-6 aylık', min:120,
+    uyku:'Günde yaklaşık 12-15 saat. Gündüzde 3-4 uyku; gece uzun uyku başlayabilir.',
+    beslenme:'Anne sütü veya mama devam eder. Ek gıdaya genelde 6. ay civarında, doktor onayıyla başlanır.',
+    yapilacak:[
+      '6. ay aşıları: Altılı karma 3. doz ve ağızdan çocuk felci (OPA) 1. doz (doktor takvimine göre)',
+      'Ek gıdaya başlama zamanını doktorunuzla netleştirin',
+      'Yuvarlanma için yer minderinde karın üstü zaman geçirin',
+      'Diş çıkarma belirtilerini (salya, çene ağrısı) takip edin',
+      'Ağza alınabilecek büyük ve temiz oyuncaklar seçin'
+    ],
+    oneri:[
+      'Yuvarlanması için yanına bir oyuncak koyarak teşvik edin.',
+      'Diş kaşıyıcıyı buzdolabında soğutun; dondurmayın.',
+      'Konuşurken hece tekrarlarıyla sesini destekleyin.'
+    ]},
+  { ad:'6-9 aylık', min:180,
+    uyku:'Günde yaklaşık 12-15 saat. Gece 10-12 saat uyuyabilir; gündüzde 2-3 uyku.',
+    beslenme:'Ek gıda: sebze, meyve, tahıl ve et. Yeni besini 3-4 gün arayla tanıtın. Anne sütü veya mama devam eder.',
+    yapilacak:[
+      'Ek gıdaya başlayın: önce sebze/meyve püresi, yeni besinleri tek tek deneyin',
+      'Destekli oturma alıştırması yapın (yastıklarla çevreleyerek)',
+      'Ev güvenliği: priz kapakları, kapı kilitleri, küçük nesneleri uzaklaştırın',
+      'Demirli besinler ekleyin: kırmızı et, yumurta sarısı, baklagil',
+      'Diş çıktıkça silme ve diş fırçalama alışkanlığı başlatın',
+      '9. ay: KKK ek doz aşısı (doktor takvimine göre)'
+    ],
+    oneri:[
+      'Ek gıdayı sofrada birlikte yiyerek model olun.',
+      'Yumuşak parmak yiyecekler el becerisini geliştirir.',
+      'Ayrılma kaygısı görülürse sakin ve tutarlı olun.'
+    ]},
+  { ad:'9-12 aylık', min:270,
+    uyku:'Günde yaklaşık 12-14 saat. Gece 10-12 saat; gündüzde 2 uyku. Ayrılma kaygısı uyku bölünmesine yol açabilir.',
+    beslenme:'Üç ana öğün ve ara öğünler. Su alışkanlığı kazandırın.',
+    yapilacak:[
+      '12. ay aşıları: KKK 1. doz, suçiçeği ve KPA 3. doz (doktor takvimine göre)',
+      'Emekleme ve ayağa kalkma için güvenli bir alan hazırlayın',
+      '“Ba-ba”, “ma-ma” gibi sesleri teşvik edin; işaretle iletişimi destekleyin',
+      'Kendi kendine yemek: parmak yiyecekler ve kaşık denemesi',
+      'Tutunarak ayağa kalkabileceği sağlam ve devrilmeyen mobilyalar seçin'
+    ],
+    oneri:[
+      'Bebeğin “hayır” gibi tepkilerine sakin ve anlayışlı yanıt verin.',
+      'Kitap okumak dil gelişimini çok destekler.',
+      'Kısa ve sade cümlelerle konuşun.'
+    ]},
+  { ad:'12-18 aylık', min:365,
+    uyku:'Günde yaklaşık 11-14 saat. Genelde 1 gündüz uykusu.',
+    beslenme:'Aile sofrasına yakın, ezilmiş veya küçük parçalı yiyecekler. İnek sütüne geçiş doktor önerisiyle.',
+    yapilacak:[
+      'Yürüme gelişimi için düz zemin ve rahat ayakkabı; ayakkabıyı çok sık değiştirmeyin',
+      '18. ay aşıları: Hepatit A 1. doz, OPA 2. doz ve DaBT-İPA-Hib-HepB rapel (doktor takvimine göre)',
+      'Basit yönergeleri uygulatın: “Gel”, “Ver”, “Getir”',
+      'Tuvalet eğitimi için hazırlık: bez değişiminde işaret verin, acele etmeyin',
+      'Kaşıkla kendi başına yemek denemesine izin verin'
+    ],
+    oneri:[
+      'Kitaptaki hayvanların seslerini çıkararak öğretin.',
+      'Oyunlarla sıra bekleme ve paylaşma kavramını tanıtın.',
+      'Küçük bir günlük rutin (öğün, uyku, oyun) güven verir.'
+    ]},
+  { ad:'18-24 aylık', min:545,
+    uyku:'Günde yaklaşık 11-14 saat. 1 gündüz uykusu. Diş, kaygı veya hastalık nedeniyle gece uyanmaları olabilir.',
+    beslenme:'Üç öğün ve iki ara öğün. Şekerli içeceklerden uzak durun.',
+    yapilacak:[
+      '24. ay: Hepatit A 2. doz (doktor takvimine göre)',
+      'Kelime gelişimini takip edin: 2 kelimelik cümleler beklenir; geri kalma şüphesinde doktora danışın',
+      'Ekran süresini sınırlayın; yüz yüze oyun ve konuşmayı artırın',
+      'Tuvalet eğitimine isteğe bağlı başlayabilirsiniz',
+      'Kardeş veya yeni ortamlara uyum için sakin bir hazırlık yapın'
+    ],
+    oneri:[
+      'Yaptığınız işleri kelimelerle anlatın.',
+      'Oyuncak toplama gibi küçük görevler verin.',
+      'Kendi kendine giyinme ve yeme denemelerini destekleyin.'
+    ]},
+  { ad:'2 yaş ve üzeri', min:730,
+    uyku:'Günde yaklaşık 11-14 saat (gece + gündüz). Gündüz uykusu genelde 1 kez; çoğu çocukta 3-4 yaşa kadar sürer.',
+    beslenme:'Aile yemeği, sebze ve meyve dengesi. Süt ve süt ürünleri günlük ölçülü olsun.',
+    yapilacak:[
+      '48. ay (4 yaş): KKK 2. doz, suçiçeği 2. doz ve DaBT-İPA rapel (doktor takvimine göre)',
+      'Fiziksel oyun: koşma, tırmanma, top oyunları (günde en az 1 saat)',
+      'Giyinme, kaşık-çatal kullanma gibi bağımsızlık becerilerini destekleyin',
+      'Dil ve sosyal gelişim: kısa hikâyeler, sıra bekleme oyunları',
+      'Düzenli diş fırçalama ve yılda bir diş kontrolü',
+      '13 yaşta Td (tetanos-difteri) rapel aşısı (doktor takvimine göre)'
+    ],
+    oneri:[
+      'Kısa hikâyeler ve şarkılarla dili besleyin.',
+      'Sabit uyku saatleri ve sakin bir gece rutini kurun.',
+      'Her gün birlikte açık havada zaman geçirin.'
+    ]}
+];
+
+const VAKSINLAR = [
+  { id:'hepb',    ad:'Hepatit B', ay:0, not:'Doğumda ilk doz. Diğer dozlar altılı karma aşıyla birlikte planlanır.' },
+  { id:'bcg',     ad:'BCG (verem)', ay:2, not:'2. ay sonunda yapılır.' },
+  { id:'altili2', ad:'Altılı karma (DaBT-İPA-Hib-HepB) 1. doz', ay:2 },
+  { id:'kpa1',    ad:'KPA (pnömokok) 1. doz', ay:2 },
+  { id:'altili4', ad:'Altılı karma 2. doz', ay:4 },
+  { id:'kpa2',    ad:'KPA 2. doz', ay:4 },
+  { id:'altili6', ad:'Altılı karma 3. doz', ay:6 },
+  { id:'opa1',    ad:'Ağızdan çocuk felci (OPA) 1. doz', ay:6 },
+  { id:'kkkek',   ad:'KKK ek doz', ay:9 },
+  { id:'kpa3',    ad:'KPA 3. doz (rapel)', ay:12 },
+  { id:'kkk1',    ad:'KKK (kızamık-kızamıkçık-kabakulak) 1. doz', ay:12 },
+  { id:'sucic',   ad:'Suçiçeği', ay:12 },
+  { id:'hepa1',   ad:'Hepatit A 1. doz', ay:18 },
+  { id:'opa2',    ad:'Ağızdan çocuk felci (OPA) 2. doz', ay:18 },
+  { id:'altilir', ad:'DaBT-İPA-Hib-HepB rapel (karma)', ay:18 },
+  { id:'hepa2',   ad:'Hepatit A 2. doz', ay:24 },
+  { id:'kkk2',    ad:'KKK 2. doz', ay:48 },
+  { id:'sucic2',  ad:'Suçiçeği 2. doz (rapel)', ay:48 },
+  { id:'dabt',    ad:'DaBT-İPA rapel', ay:48 },
+  { id:'td13',    ad:'Td (erişkin tetanos-difteri) rapel', ay:156 }
+];
+
+const GELISIM = [
+  { id:'g1',  ay:1,  t:'Yüzünü ve sesi takip eder; kısa süre başını kaldırır' },
+  { id:'g2',  ay:2,  t:'Sosyal gülümseme yapar' },
+  { id:'g3',  ay:2,  t:'Gıgırdar, ses çıkarır' },
+  { id:'g4',  ay:3,  t:'Karnı üstünde başını dik tutmaya başlar' },
+  { id:'g5',  ay:4,  t:'Sesle güler, elleriyle oynar' },
+  { id:'g6',  ay:4,  t:'Oyuncağa uzanıp tutmaya çalışır' },
+  { id:'g7',  ay:6,  t:'Yuvarlanır' },
+  { id:'g8',  ay:6,  t:'Desteklenerek oturur' },
+  { id:'g9',  ay:9,  t:'Kendi başına oturur, emeklemeye başlar' },
+  { id:'g10', ay:10, t:'Tutunarak ayağa kalkar' },
+  { id:'g11', ay:12, t:'İlk anlamlı kelimeleri söyler (ör. anne, baba)' },
+  { id:'g12', ay:12, t:'Basit istekleri anlar (“gel”, “ver”)' },
+  { id:'g13', ay:15, t:'Desteksiz birkaç adım atar' },
+  { id:'g14', ay:18, t:'Yaklaşık 10 kelime bilir, işaret eder' },
+  { id:'g15', ay:24, t:'İki kelimelik cümleler kurar' }
+];
+
+const HASTALIKLAR = [
+  { id:'sarilik', ad:'Sarılık (yenidoğan)', donem:'0-1 ay', min:0, max:30,
+    belirti:['Göz akı ve cilt sararması','Uyku hali, az emme','Sararma bacaklara ve karna yayılabilir'],
+    yap:['Sarılığı fark ederseniz aynı gün doktora bildirin','Bebeği sık emzirin veya mama verin','Evde güneşe tutmak tedavi değildir; doktor değerlendirmesi gerekir'],
+    acil:'İlk 24 saatte sararma, çok uyku hali, emmeme veya sararmanın hızla yayılması: hemen hastaneye.' },
+  { id:'ates', ad:'Ateş', donem:'Tüm dönemler', min:0, max:1095,
+    belirti:['Ölçümde 38°C ve üzeri','Huzursuzluk, ağlama, az emme','Halsizlik'],
+    yap:['Ateşi doktorunuzun önerdiği yöntemle ölçün (kulak veya koltuk altı termometresi)','3 aydan küçük bebekte 38°C ve üzeri ateş: hemen doktora başvurun','Daha büyük bebeklerde ateş düşürücü dozunu doktora sorun (kiloya göre ayarlanır)','Aspirin verilmez; bebeği aşırı giydirmeyin'],
+    acil:'3 ay altı ateş; nöbet; uyandırılamama; ateşle birlikte döküntü veya morarma.' },
+  { id:'kolik', ad:'Kolik ve reflü', donem:'0-4 ay', min:0, max:120,
+    belirti:['Günde 3 saatten uzun, haftada 3 günden fazla süren ağlama','Sık kusma, gaz, huzursuzluk','Kilo alımında yavaşlama'],
+    yap:['Emzirme veya mama sonrası 20-30 dakika dik tutun','Küçük ve sık öğün verin, aşırı doldurmayın','Gazını nazikçe çıkarın; sakin ve loş bir ortam sağlayın','Ağlama sürerse doktora başvurun; aile desteği alın'],
+    acil:'Yeşil (safralı) veya kanlı kusma; kilo kaybı; ateşle birlikte sürekli ağlama.' },
+  { id:'kandida', ad:'Ağız mantarı (kandida)', donem:'0-6 ay', min:0, max:180,
+    belirti:['Dil ve yanak içinde beyaz, peynirimsi lekeler','Emmede isteksizlik, ağızda kızarıklık'],
+    yap:['Doktora gösterin; ilaç doktor önerisiyle kullanılır','Emzikleri, biberonları ve meme uçlarını her kullanımdan sonra temizleyin','Lekeleri zorla kazımayın'],
+    acil:'Ağızdaki yaygın yara ile birlikte emmeme veya ateş.' },
+  { id:'bronsiolit', ad:'Bronşiolit ve üst solunum yolu enfeksiyonu', donem:'0-2 yaş (özellikle kış)', min:0, max:730,
+    belirti:['Burun akıntısı, öksürük','Hırıltılı veya hızlı nefes','Emme güçlüğü'],
+    yap:['Burnu serum fizyolojik ile temizleyin (doktor onayıyla)','Bebeği başı hafif yukarıda tutun','Sık ve küçük miktarlarda emzirin veya mama verin','Ortamın nemini koruyun; sigara dumanından uzak tutun'],
+    acil:'Göğüs çekilmesi, mavimsi dudak, çok hızlı nefes, az idrar veya susuzluk: 112 veya acil servis.' },
+  { id:'dis', ad:'Diş çıkarma', donem:'4-24 ay', min:120, max:730,
+    belirti:['Salyalanma, çene ve dişetinde şişlik','Huzursuzluk, uyku bölünmesi','Eşyaları ağza götürme'],
+    yap:['Soğuk (dondurulmamış) diş kaşıyıcı verin','Dişetini temiz parmakla hafifçe masaj yapın','Ağrı için doktorun uygun dediği ilaçlar kullanılabilir','Diş çıkarma genellikle yüksek ateşe neden olmaz; ateş varsa başka bir neden aranmalı'],
+    acil:'Yüksek ateş veya günlerce süren ishal-kusma ile birlikte huzursuzluk: doktora başvurun.' },
+  { id:'ishal', ad:'İshal ve kusma', donem:'Tüm dönemler (ek gıdayla sık)', min:0, max:1095,
+    belirti:['Sulu ve sık dışkı','Kusma','Kuru ağız, az gözyaşı, az idrar'],
+    yap:['Emzirmeye ve sıvı almaya devam edin','Doktorunuza danışarak ağızdan sıvı desteği (rehidrasyon) verin','Bez sayısını takip edin; azalırsa dikkat edin','Yağlı, çok şekerli ve çok sıcak gıdalardan kaçının'],
+    acil:'Gözlerde çökme, 6-8 saatten uzun süre idrar yapmama, kanlı dışkı, uyuşukluk: hemen doktor.' },
+  { id:'kulak', ad:'Kulak enfeksiyonu', donem:'6 ay - 4 yaş', min:180, max:1460,
+    belirti:['Kulağı sık çekme','Ağlama, uyku bölünmesi','Ateş, kulaktan akıntı'],
+    yap:['Doktora başvurun; teşhis için muayene gerekir','Kulak akıntısını temiz pamukla silin, kulağa bir şey sokmayın','Ağrı için doktor önerisine uyun'],
+    acil:'Kulaktan kanlı akıntı, yüksek ateş ile uyuşukluk veya dengesizlik.' },
+  { id:'ekgida', ad:'Ek gıda alerjisi', donem:'6 ay ve sonrası', min:180, max:730,
+    belirti:['Ciltte döküntü, kaşıntı, kurdeşen','Dudak, göz veya yüzde şişme','Kusma veya ishal'],
+    yap:['Yeni besini tek tek ve 3-4 gün arayla deneyin','Alerji şüphesinde o besini kesin ve doktora bildirin','Hangi besini ne zaman verdiğinizi not alın'],
+    acil:'Nefes darlığı, yüz veya dilde belirgin şişme, ses kısalığı, bilinç bulanıklığı: 112.' },
+  { id:'demir', ad:'Demir eksikliği (anemi)', donem:'6-24 ay', min:180, max:730,
+    belirti:['Solukluk, halsizlik','İştahsızlık, sık hastalanma','Huzursuzluk'],
+    yap:['Doktorunuz kan tahlili isteyebilir','Demirli besinler: kırmızı et, yumurta sarısı, baklagil, ıspanak (yanında C vitamini içeren besin)','Demir takviyesi yalnızca doktor önerisiyle kullanılır'],
+    acil:'Acil değildir; belirtiler belirginleşirse randevu alın.' },
+  { id:'kabizlik', ad:'Kabızlık', donem:'Ek gıda döneminde', min:180, max:1095,
+    belirti:['3 günden uzun süre dışkılamama','Sert dışkı, ıkınma, ağlama'],
+    yap:['Yeterli sıvı verin (6 ay altında doktor önerisi gerekir)','Meyve ve sebze gibi lifli besinler ekleyin','Doktor onayı olmadan posa veya ilaç vermeyin'],
+    acil:'Kanlı veya siyah dışkı, şiddetli karın ağrısı, tekrarlayan kusma: doktora başvurun.' },
+  { id:'invajinasyon', ad:'Bağırsak düğümlenmesi (invajinasyon)', donem:'3 ay - 3 yaş', min:90, max:1095,
+    belirti:['Aniden başlayan, şiddetli ve aralıklı ağlama','Bacaklarını karnına çekme','Tekrarlayan kusma','Dışkıda kırmızımsı, jöle benzeri kan'],
+    yap:['Geçmesini beklemeyin','Hemen acil servise gidin'],
+    acil:'ACİL DURUM: 112\'yi arayın veya en yakın acil servise gidin.' },
+  { id:'nobet', ad:'Ateşli nöbet', donem:'6 ay - 5 yaş', min:180, max:2190,
+    belirti:['Ateş yükselirken vücudun kasılıp seğirmesi','Bilinç kaybı, bakışın donması'],
+    yap:['Sakin kalın; bebeği yere veya yumuşak bir zemine yatırın','Yan yatırın; ağzına hiçbir şey koymayın, sıkıca tutmayın','Nöbetin başlangıç saatini ve süresini not edin','Nöbet sonrası mutlaka doktora başvurun'],
+    acil:'Nöbet 5 dakikadan uzun sürerse veya tekrarlarsa: 112.' },
+  { id:'sucic', ad:'Suçiçeği', donem:'1-6 yaş (aşıyla önlenebilir)', min:365, max:2190,
+    belirti:['Kırmızı kabarcıklar, kaşıntı','Ateş, halsizlik'],
+    yap:['Tırnakları kısa tutun; kaşıntıya karşı doktor önerisini uygulayın','Hastalık bulaşıcı olduğu için bebeği hasta olmayanlardan ayırın','Yüksek ateş veya döküntüde doktora başvurun'],
+    acil:'Döküntü ile birlikte yüksek ateş, nefes darlığı, kanama veya bilinç değişikliği: hemen doktor.' }
+];
+
+const TURLER = ['Emzirme','Mama (ml)','Ek gıda','Bez – ıslak','Bez – kirli','Ateş (°C)','İlaç','Diğer'];
+const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const UYARI = '<div class="uyari">Bu uygulama bilgilendirme amaçlıdır; doktor muayenesinin yerini tutmaz. Uzman onayı gerekir. Endişeniz varsa doktorunuza danışın. Acil durumda <b>112</b>\'yi arayın.</div>';
+
+/* ============================================================
+   VERİ SAKLAMA VE YARDIMCILAR
+   ============================================================ */
+const KEY = 'bebekTakip.v1';
+const VARSAYILAN = { profil:{ad:'',dogum:'',notlar:''}, asi:{}, ozelAsi:[], uyku:[], aktifUyku:null, kayit:[], olcum:[], gelisim:{}, yapilacak:{}, hatirlatma:[], hastaFiltre:'olasi' };
+function kopya(o){ return JSON.parse(JSON.stringify(o)); }
+function yukle(){
+  try{
+    const r = localStorage.getItem(KEY);
+    if(r) return Object.assign(kopya(VARSAYILAN), JSON.parse(r));
+  }catch(e){}
+  return kopya(VARSAYILAN);
+}
+let S = yukle();
+let sekme = 'bugun';
+function kaydet(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+
+function tarihParse(s){ if(!s) return null; const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function bugunBas(){ const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function gunFarki(a,b){ return Math.round((b-a)/864e5); }
+function tarihYaz(d){ return d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}); }
+function ayEkle(d,ay){ return new Date(d.getFullYear(), d.getMonth()+ay, d.getDate()); }
+function ayFarki(b,n){ let m=(n.getFullYear()-b.getFullYear())*12+(n.getMonth()-b.getMonth()); if(n.getDate()<b.getDate()) m--; return m; }
+function yerelTarih(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function yerelZaman(d){ return yerelTarih(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function saatYaz(iso){ return new Date(iso).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}); }
+function farkDk(b,e){ return Math.max(0, Math.round((new Date(e)-new Date(b))/60000)); }
+function sureYazi(dk){ return Math.floor(dk/60)+' sa '+(dk%60)+' dk'; }
+function yuzde(a,b){ return b ? Math.round(a/b*100) : 0; }
+
+function dogum(){ return tarihParse(S.profil.dogum); }
+function yasGunu(){ const b=dogum(); return b ? gunFarki(b,bugunBas()) : null; }
+function yasYazi(){
+  const b = dogum(); if(!b) return '';
+  const g = gunFarki(b,bugunBas());
+  if(g<0) return 'Doğum tarihi gelecekte görünüyor';
+  const ay = ayFarki(b, bugunBas());
+  if(ay<=0) return g+' günlük';
+  const kalan = gunFarki(ayEkle(b,ay), bugunBas());
+  return ay+' aylık'+(kalan>0 ? ' '+kalan+' gün' : '');
+}
+function asamaIndex(g){ let idx=0; STAGES.forEach((s,i)=>{ if(g>=s.min) idx=i; }); return idx; }
+
+/* ---------- Tarih seçici (gün / ay / yıl) ---------- */
+function dateSel(id, iso, bos){
+  const d = iso ? iso.split('-').map(Number) : [0,0,0];
+  const ph = bos || !iso;
+  const yil = new Date().getFullYear();
+  let g = '<select data-dpart="g" aria-label="Gün">'+(ph?'<option value="">Gün</option>':'');
+  for(let i=1;i<=31;i++) g += '<option value="'+i+'"'+(d[2]===i?' selected':'')+'>'+i+'</option>';
+  g += '</select>';
+  let a = '<select data-dpart="a" aria-label="Ay">'+(ph?'<option value="">Ay</option>':'');
+  AYLAR.forEach((ad,i)=>{ a += '<option value="'+(i+1)+'"'+(d[1]===i+1?' selected':'')+'>'+ad+'</option>'; });
+  a += '</select>';
+  let y = '<select data-dpart="y" aria-label="Yıl">'+(ph?'<option value="">Yıl</option>':'');
+  const enEski = bos ? yil-3 : yil-20;
+  for(let k=yil+1;k>=enEski;k--) y +='<option value="'+k+'"'+(d[0]===k?' selected':'')+'>'+k+'</option>';
+  y += '</select>';
+  return '<span class="dsel" data-dsel="'+id+'">'+g+a+y+'</span>';
+}
+function dselParcalar(c){ return ['g','a','y'].map(p=>c.querySelector('[data-dpart="'+p+'"]').value); }
+function readDsel(id){
+  const c = document.querySelector('[data-dsel="'+id+'"]'); if(!c) return '';
+  const p = dselParcalar(c);
+  if(!p.every(v=>v)) return '';
+  const y = Number(p[2]), m = Number(p[1]);
+  const d = Math.min(Number(p[0]), new Date(y, m, 0).getDate());
+  return y+'-'+pad(m)+'-'+pad(d);
+}
+
+/* ============================================================
+   BİLDİRİM VE HATIRLATMA
+   ============================================================ */
+function bannerGoster(baslik, metin){
+  const d = document.createElement('div');
+  d.className = 'bildirim';
+  d.innerHTML = '<b>'+esc(baslik)+'</b><div>'+esc(metin)+'</div>';
+  d.onclick = () => d.remove();
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 12000);
+}
+function bildirGoster(metin){
+  bannerGoster('Hatırlatma', metin);
+  if('Notification' in window && Notification.permission === 'granted'){
+    try{ new Notification('Bebek Takip', {body: metin}); }catch(e){}
+  }
+}
+function hatirlatmaKontrol(){
+  const now = new Date();
+  const hm = pad(now.getHours())+':'+pad(now.getMinutes());
+  const bugun = yerelTarih(now);
+  let degisti = false;
+  (S.hatirlatma || []).forEach(r => {
+    if(!r.aktif) return;
+    let tetik = false;
+    if(r.tip === 'saat'){
+      const anahtar = bugun+' '+r.saat;
+      if(hm === r.saat && r.son !== anahtar){ tetik = true; r.son = anahtar; }
+    } else {
+      const son = r.son ? new Date(r.son) : null;
+      if(!son || (now - son) >= Number(r.aralik)*3600000){ tetik = true; r.son = yerelZaman(now); }
+    }
+    if(tetik){ degisti = true; bildirGoster(r.ad); }
+  });
+  if(degisti) kaydet();
+}
+function asiUyarisiKontrol(){
+  const b = dogum(); if(!b) return;
+  const n = bugunBas();
+  const yaklasan = VAKSINLAR.filter(v => !S.asi[v.id]).filter(v => {
+    const f = gunFarki(n, ayEkle(b, v.ay)); return f >= -30 && f <= 7;
+  });
+  if(yaklasan.length) bannerGoster('Aşı zamanı', yaklasan.map(v=>v.ad).join(', ')+' için 7 gün içinde veya gecikmiş olabilir.');
+}
+
+/* ============================================================
+   GÖRÜNÜMLER
+   ============================================================ */
+function kurulum(){
+  return '<div class="kart"><div class="kart-baslik"><div class="ikon">👶</div><div><h2>Hoş geldiniz</h2><div class="kucuk">Başlamak için bebeğin doğum tarihini girin.</div></div></div><p>Doğum tarihiyle yaşa uygun aşılar, uyku düzeni, gelişim dönemleri, günlük yapılacaklar ve hastalık bilgileri otomatik gösterilir.</p><button class="btn" data-git="profil">Profil\'e git</button></div>';
+}
+
+function gBugun(){
+  const b = dogum(); if(!b) return kurulum();
+  const g = yasGunu();
+  if(g<0) return '<div class="kart">Doğum tarihi bugünden sonra görünüyor. Profil sekmesinden kontrol edin.</div>';
+  const si = asamaIndex(g), st = STAGES[si];
+  const ipucu = g < DAY_TIPS.length ? DAY_TIPS[g] : st.oneri[g % st.oneri.length];
+  const tamam = st.yapilacak.filter((_,i)=>S.yapilacak[si+'-'+i]).length;
+  const yapHtml = st.yapilacak.map((t,i)=>{
+    const k = si+'-'+i, on = !!S.yapilacak[k];
+    return '<label class="madde '+(on?'on':'')+'"><input type="checkbox" data-yap="'+k+'" '+(on?'checked':'')+'><span class="kutu">✓</span><span class="mt">'+esc(t)+'</span></label>';
+  }).join('');
+  const yaklasan = VAKSINLAR.filter(v=>!S.asi[v.id]).slice(0,3)
+    .map(v=>'<li><b>'+esc(v.ad)+'</b> – '+tarihYaz(ayEkle(b,v.ay))+'</li>').join('');
+  const olasi = HASTALIKLAR.filter(h=>g>=h.min && g<=h.max).map(h=>'<li>'+esc(h.ad)+'</li>').join('');
+  return UYARI +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">📍</div><div><h2>'+esc(st.ad)+'</h2><div class="kucuk">'+esc(yasYazi())+'</div></div></div>'+
+    '<span class="rozet">Yaşamın '+(g+1)+'. günü</span></section>'+
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">💡</div><div><h2>Bugünün önerisi</h2></div></div><div class="ipucu">'+esc(ipucu)+'</div></section>'+
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">✅</div><div><h2>Bu dönemde yapılacaklar</h2><div class="kucuk">'+tamam+' / '+st.yapilacak.length+' tamamlandı</div></div></div>'+
+    '<div class="ilerleme"><div style="width:'+yuzde(tamam,st.yapilacak.length)+'%"></div></div>'+
+    '<div class="liste">'+yapHtml+'</div></section>'+
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">💉</div><div><h2>Yaklaşan aşılar</h2></div></div>'+
+    (yaklasan ? '<ul>'+yaklasan+'</ul>' : '<div class="kucuk">Yaklaşan aşı kalmadı veya tümü işaretlendi.</div>')+
+    '<div class="bosluk"></div><button class="btn ikinci" data-sekme="asi">Aşı takvimine git</button></section>'+
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🩺</div><div><h2>Bu dönemde görülebilecek durumlar</h2></div></div>'+
+    (olasi ? '<ul>'+olasi+'</ul>' : '<div class="kucuk">Listelenmiş durum yok.</div>')+
+    '<div class="bosluk"></div><button class="btn ikinci" data-sekme="hastalik">Hastalık rehberi</button></section>'+
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🌙</div><div><h2>Uyku ve beslenme</h2></div></div><p><b>Uyku:</b> '+esc(st.uyku)+'</p><p><b>Beslenme:</b> '+esc(st.beslenme)+'</p></section>';
+}
+
+function durumEtiketi(kayitli, vt, n){
+  if(kayitli) return '<span class="durum d-ok">✔ Yapıldı</span>';
+  const f = gunFarki(n, vt);
+  if(f < -14) return '<span class="durum d-gec">Gecikmiş</span>';
+  if(f <= 14) return '<span class="durum d-yak">Zamanı geldi</span>';
+  return '<span class="durum d-plan">Planlandı</span>';
+}
+
+function gAsi(){
+  const b = dogum(); if(!b) return kurulum();
+  const n = bugunBas();
+  const satirlar = VAKSINLAR.map(v=>{
+    const vt = ayEkle(b, v.ay);
+    const kayitli = S.asi[v.id] || '';
+    return '<tr><td><b>'+esc(v.ad)+'</b>'+(v.not?'<div class="kucuk">'+esc(v.not)+'</div>':'')+'</td>'+
+      '<td>'+(v.ay===0?'Doğumda':v.ay+'. ay')+'</td>'+
+      '<td>'+tarihYaz(vt)+'</td>'+
+      '<td>'+durumEtiketi(kayitli, vt, n)+'</td>'+
+      '<td>'+dateSel('asi:'+v.id, kayitli, true)+'</td></tr>';
+  }).join('');
+  const ozel = S.ozelAsi.map((o,i)=>{
+    const pl = o.tarih ? tarihParse(o.tarih) : null;
+    const durum = o.yapildi ? '<span class="durum d-ok">✔ Yapıldı</span>' : (pl ? durumEtiketi('', pl, n) : '<span class="durum d-plan">Planlanmadı</span>');
+    return '<tr><td><b>'+esc(o.ad)+'</b>'+(o.not?'<div class="kucuk">'+esc(o.not)+'</div>':'')+'</td>'+
+      '<td>'+(pl?tarihYaz(pl):'-')+'</td><td>'+durum+'</td>'+
+      '<td>'+dateSel('ozel-yapildi:'+i, o.yapildi, true)+'</td>'+
+      '<td><button class="btn ikinci kucuk-btn" data-sil="ozelAsi:'+i+'">Sil</button></td></tr>';
+  }).join('');
+  return UYARI +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">💉</div><div><h2>Ulusal aşı takvimi</h2><div class="kucuk">Yapılan aşının tarihini "Yapıldığı" alanına seçin; durum otomatik güncellenir. Takvim, Sağlık Bakanlığı 2026 Ulusal Çocukluk Dönemi Aşılama Takvimi\'ne göre hazırlanmıştır. Doktorunuz esas alınır.</div></div></div>'+
+  '<div style="overflow-x:auto"><table><tr><th>Aşı</th><th>Ne zaman</th><th>Planlanan</th><th>Durum</th><th>Yapıldığı tarih</th></tr>'+satirlar+'</table></div></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">⭐</div><div><h2>Ek özel aşılar</h2><div class="kucuk">Doktorunuzun önerdiği ek aşıları buraya ekleyin.</div></div></div>'+
+    '<div class="satir">'+
+      '<div><label>Aşı adı<input id="ozel-ad" placeholder="Örn: Grip, Rota, Hepatit A ek doz"></label></div>'+
+      '<div style="flex:0 0 auto;min-width:0"><label>Planlanan tarih</label>'+dateSel('form-ozel','',true)+'</div>'+
+      '<div><label>Not<input id="ozel-not" placeholder="Doktor, yer, not"></label></div>'+
+      '<div class="dar"><button class="btn" data-action="ozel-ekle">Ekle</button></div>'+
+    '</div>'+
+    '<div class="bosluk"></div>'+
+    (S.ozelAsi.length ? '<div style="overflow-x:auto"><table><tr><th>Aşı</th><th>Planlanan</th><th>Durum</th><th>Yapıldığı tarih</th><th></th></tr>'+ozel+'</table></div>' : '<div class="kucuk">Henüz özel aşı eklenmedi.</div>')+
+  '</section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">📞</div><div><h2>Doktorunuza sorun</h2></div></div><ul>'+
+    '<li>Rota virüs aşısı resmi takvimde yer almıyor; istenirse doktorunuza sorun</li>'+
+    '<li>Mevsimlik grip aşısının çocuğunuz için uygun olup olmadığı</li>'+
+    '<li>Aşı kartını yanınızda taşıyın; her aşının tarihini buraya işleyin</li>'+
+    '<li>Aşıdan sonra ateş, şişlik veya döküntü olursa doktorunuza bildirin</li>'+
+  '</ul></section>';
+}
+
+function gUyku(){
+  const b = dogum(); if(!b) return kurulum();
+  const bg = yerelTarih(new Date());
+  const bugunDk = S.uyku.filter(r=>r.b.startsWith(bg)).reduce((t,r)=>t+farkDk(r.b,r.e),0);
+  const son7 = S.uyku.filter(r=>new Date(r.b) >= Date.now()-7*864e5);
+  const ort = Math.round(son7.reduce((t,r)=>t+farkDk(r.b,r.e),0)/7);
+  const st = STAGES[asamaIndex(yasGunu())];
+  const dugme = S.aktifUyku
+    ? '<button class="btn tehlike" data-action="uyku-bitir">Uyandı</button> <span class="kucuk">Uykuya dalış: '+saatYaz(S.aktifUyku)+'</span>'
+    : '<button class="btn" data-action="uyku-basla">Uykuya daldı</button>';
+  const liste = S.uyku.map((r,i)=>({b:r.b,e:r.e,i:i})).reverse().slice(0,20).map(r=>
+    '<tr><td>'+new Date(r.b).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+saatYaz(r.b)+' – '+saatYaz(r.e)+'</td>'+
+    '<td>'+sureYazi(farkDk(r.b,r.e))+'</td>'+
+    '<td><button class="btn ikinci kucuk-btn" data-sil="uyku:'+r.i+'">Sil</button></td></tr>').join('');
+  return UYARI +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">😴</div><div><h2>Uyku takibi</h2></div></div><p>'+dugme+'</p>'+
+    '<div class="izgara"><div class="istatistik"><div class="buyuk">'+sureYazi(bugunDk)+'</div><div class="kucuk">Bugün toplam uyku</div></div>'+
+    '<div class="istatistik"><div class="buyuk">'+sureYazi(ort)+'</div><div class="kucuk">Son 7 gün günlük ortalama</div></div></div></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🌙</div><div><h2>Bu dönem için uyku beklentisi</h2></div></div><p>'+esc(st.uyku)+'</p>'+
+    '<div class="ipucu"><b>Güvenli uyku:</b> Bebeği her uykuda sırt üstü yatırın. Yatakta yastık, battaniye, oyuncak ve benzeri nesneler olmasın. Yatak düz ve sert olsun.</div>'+
+    '<h3>Uyku düzeni için ipuçları</h3><ul>'+
+    '<li>Her gün benzer saatlerde kısa bir uyku rutini uygulayın (banyo, masaj, sakin müzik).</li>'+
+    '<li>Gündüz aydınlık, gece loş ve sakin bir ortam kurun.</li>'+
+    '<li>Uykuya dalmadan önce açlık, bez ve sıcaklığı kontrol edin.</li>'+
+    '<li>Uyku gerilemeleri (ör. 4. ay, 8-10. ay, 18. ay) 2-4 hafta sürebilir; rutini bozmadan sabırlı olun.</li>'+
+  '</ul></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🗂️</div><div><h2>Son uyku kayıtları</h2></div></div>'+(S.uyku.length?'<div style="overflow-x:auto"><table>'+liste+'</table></div>':'<div class="kucuk">Henüz kayıt yok.</div>')+'</section>';
+}
+
+function gKayit(){
+  const b = dogum(); if(!b) return kurulum();
+  const bg = yerelTarih(new Date());
+  const bk = S.kayit.map((r,i)=>({tur:r.tur,not:r.not,z:r.z,i:i})).filter(r=>r.z.startsWith(bg)).reverse();
+  const emz = bk.filter(r=>r.tur==='Emzirme').length;
+  const mama = bk.filter(r=>r.tur==='Mama (ml)').reduce((t,r)=>t+(parseFloat(String(r.not).replace(',','.'))||0),0);
+  const islak = bk.filter(r=>r.tur==='Bez – ıslak').length;
+  const kirli = bk.filter(r=>r.tur==='Bez – kirli').length;
+  const secenekler = TURLER.map(t=>'<option>'+esc(t)+'</option>').join('');
+  const satirlar = bk.map(r=>'<tr><td>'+saatYaz(r.z)+'</td><td>'+esc(r.tur)+'</td><td>'+esc(r.not)+'</td><td><button class="btn ikinci kucuk-btn" data-sil="kayit:'+r.i+'">Sil</button></td></tr>').join('');
+  const hatlar = (S.hatirlatma||[]).map((r,i)=>
+    '<div class="hat"><div class="bilgi"><b>'+esc(r.ad)+'</b><div class="kucuk">'+
+      (r.tip==='saat' ? 'Her gün '+esc(r.saat) : 'Her '+esc(r.aralik)+' saatte bir')+'</div></div>'+
+    '<label class="anahtar"><input type="checkbox" data-hat="'+i+'" '+(r.aktif?'checked':'')+'> Açık</label>'+
+    '<button class="btn ikinci kucuk-btn" data-sil="hatirlatma:'+i+'">Sil</button></div>').join('');
+  const bildirimDurum = !('Notification' in window) ? 'Bu tarayıcı bildirimleri desteklemiyor.'
+    : Notification.permission === 'granted' ? 'Bildirimler açık.'
+    : Notification.permission === 'denied' ? 'Bildirimler engellenmiş. Tarayıcı ayarlarından izin verin.'
+    : 'Bildirimler henüz açılmadı.';
+  return UYARI +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🍼</div><div><h2>Bugünün özeti</h2></div></div><div class="izgara">'+
+    '<div class="istatistik"><div class="buyuk">'+emz+'</div><div class="kucuk">Emzirme</div></div>'+
+    '<div class="istatistik"><div class="buyuk">'+mama+'</div><div class="kucuk">Mama (ml)</div></div>'+
+    '<div class="istatistik"><div class="buyuk">'+islak+'</div><div class="kucuk">Islak bez</div></div>'+
+    '<div class="istatistik"><div class="buyuk">'+kirli+'</div><div class="kucuk">Kirli bez</div></div>'+
+  '</div></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">➕</div><div><h2>Yeni kayıt</h2></div></div><div class="satir">'+
+    '<div><label>Tür<select id="k-tur">'+secenekler+'</select></label></div>'+
+    '<div><label>Tarih</label>'+dateSel('form-kayit', yerelTarih(new Date()), false)+'</div>'+
+    '<div><label>Saat<input type="time" id="k-saat" value="'+pad(new Date().getHours())+':'+pad(new Date().getMinutes())+'"></label></div>'+
+    '<div><label>Not / miktar<input id="k-not" placeholder="Örn: 120 (ml), 37.8 (°C), ilaç adı"></label></div>'+
+    '<div class="dar"><button class="btn" data-action="kayit-ekle">Ekle</button></div>'+
+  '</div></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">📋</div><div><h2>Bugünkü kayıtlar</h2></div></div>'+(bk.length?'<div style="overflow-x:auto"><table>'+satirlar+'</table></div>':'<div class="kucuk">Bugün için kayıt yok.</div>')+'</section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">⏰</div><div><h2>Hatırlatmalar</h2><div class="kucuk">'+bildirimDurum+'</div></div></div>'+
+    '<div class="satir" style="margin-bottom:12px">'+
+      '<div><label>Hatırlatma adı<input id="h-ad" placeholder="Örn: Emzirme, İlaç, Bez kontrolü"></label></div>'+
+      '<div><label>Tür<select id="h-tip"><option value="saat">Her gün belirli saatte</option><option value="aralik">Her X saatte bir</option></select></label></div>'+
+      '<div><label>Saat<input type="time" id="h-saat" value="08:00"></label></div>'+
+      '<div><label>Aralık (saat)<input type="number" id="h-aralik" min="1" max="24" value="3"></label></div>'+
+      '<div class="dar"><button class="btn" data-action="hat-ekle">Ekle</button></div>'+
+    '</div>'+
+    (S.hatirlatma.length ? hatlar : '<div class="kucuk">Henüz hatırlatma yok.</div>')+
+    '<div class="bosluk"></div><button class="btn ikinci" data-action="izin-iste">Bildirimlere izin ver</button>'+
+    '<div class="kucuk" style="margin-top:8px">Bildirimler uygulama açıkken ve bilgisayar uyanıkken çalışır. iPhone\'da bildirim için sayfayı Safari\'de açıp "Ana Ekrana Ekle" ile eklemeniz gerekir.</div>'+
+  '</section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🗂️</div><div><h2>Günlük tutarlılık</h2></div></div>'+
+  '<div class="kucuk">Kayıtlar bu cihazda saklanır. Düzenli yedek almayı Profil sekmesinden yapabilirsiniz.</div></section>';
+}
+
+function gGelisim(){
+  const b = dogum(); if(!b) return kurulum();
+  const m = ayFarki(b, bugunBas());
+  const toplam = GELISIM.length, tamam = GELISIM.filter(x=>S.gelisim[x.id]).length;
+  const kart = x => {
+    const durum = x.ay<=m ? 'beklenen' : (x.ay<=m+2 ? 'yakinda' : 'sonra');
+    const etiket = {beklenen:'Beklenen', yakinda:'Yakında', sonra:'Daha sonra'}[durum];
+    const on = !!S.gelisim[x.id];
+    return '<label class="gel-kart '+durum+' '+(on?'tamam':'')+'"><input type="checkbox" data-gel="'+x.id+'" '+(on?'checked':'')+'>'+
+      '<div class="gel-ay">'+x.ay+'<small>ay</small></div>'+
+      '<div class="gel-metin">'+esc(x.t)+'<br><span class="etiket e-'+durum+'">'+etiket+'</span></div>'+
+      '<div class="gel-onay">✓</div></label>';
+  };
+  return UYARI +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">🌱</div><div><h2>Gelişim takibi</h2><div class="kucuk">Her bebek farklı hızda gelişir. Gördüğünüz becerilere dokunup işaretleyin.</div></div></div>'+
+    '<div class="ilerleme"><div style="width:'+yuzde(tamam,toplam)+'%"></div></div>'+
+    '<div class="kucuk">'+tamam+' / '+toplam+' beceri işaretlendi</div></section>'+
+  '<div class="gel-izgara">'+GELISIM.map(kart).join('')+'</div>';
+}
+
+function gHastalik(){
+  const g = yasGunu();
+  const f = S.hastaFiltre;
+  const liste = HASTALIKLAR.filter(h => f==='tum' || (g!==null && g>=h.min && g<=h.max));
+  const filtre = '<div class="satir" style="margin-bottom:12px"><button class="btn '+(f==='olasi'?'':'ikinci')+'" data-filtre="olasi">Şu an için olası</button> <button class="btn '+(f==='tum'?'':'ikinci')+'" data-filtre="tum">Tümü</button></div>';
+  const kartlar = liste.map(h =>
+    '<section class="kart"><h2>'+esc(h.ad)+'</h2><span class="rozet">'+esc(h.donem)+'</span>'+
+    '<h3>Belirtiler</h3><ul>'+h.belirti.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<h3>Ne yapmalısınız</h3><ul>'+h.yap.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+    '<div class="acil"><b>Acil durum:</b> '+esc(h.acil)+'</div></section>').join('');
+  const not = (f==='olasi' && g===null) ? '<div class="kart kucuk">Yaşa uygun liste için Profil sekmesinden doğum tarihini girin.</div>' : '';
+  return UYARI + filtre + not + (kartlar || '<div class="kart">Bu yaş için listelenmiş durum yok. "Tümü" seçeneğine bakabilirsiniz.</div>');
+}
+
+function gOlcum(){
+  const b = dogum(); if(!b) return kurulum();
+  const liste = S.olcum.map((o,i)=>({t:o.t,kilo:o.kilo,boy:o.boy,bas:o.bas,i:i})).sort((a,c)=> a.t<c.t ? 1 : -1);
+  const satirlar = liste.map(o=>'<tr><td>'+tarihYaz(tarihParse(o.t))+'</td><td>'+(o.kilo||'-')+'</td><td>'+(o.boy||'-')+'</td><td>'+(o.bas||'-')+'</td><td><button class="btn ikinci kucuk-btn" data-sil="olcum:'+o.i+'">Sil</button></td></tr>').join('');
+  return '<section class="kart"><div class="kart-baslik"><div class="ikon">📏</div><div><h2>Yeni ölçüm</h2></div></div><div class="satir">'+
+    '<div><label>Tarih</label>'+dateSel('form-olcum', yerelTarih(new Date()), false)+'</div>'+
+    '<div><label>Kilo (kg)<input type="number" step="0.01" id="o-kilo"></label></div>'+
+    '<div><label>Boy (cm)<input type="number" step="0.1" id="o-boy"></label></div>'+
+    '<div><label>Baş çevresi (cm)<input type="number" step="0.1" id="o-bas"></label></div>'+
+    '<div class="dar"><button class="btn" data-action="olcum-ekle">Kaydet</button></div>'+
+  '</div></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">📈</div><div><h2>Ölçüm geçmişi</h2></div></div>'+(liste.length?'<div style="overflow-x:auto"><table><tr><th>Tarih</th><th>Kilo</th><th>Boy</th><th>Baş çevresi</th><th></th></tr>'+satirlar+'</table></div>':'<div class="kucuk">Henüz ölçüm yok. Doktor kontrollerinde alınan değerleri buraya girebilirsiniz.</div>')+'</section>';
+}
+
+function gProfil(){
+  return '<section class="kart"><div class="kart-baslik"><div class="ikon">👶</div><div><h2>Bebek bilgileri</h2></div></div><div class="satir">'+
+    '<div><label>Bebeğin adı<input data-profil="ad" value="'+esc(S.profil.ad)+'"></label></div>'+
+    '<div><label>Doğum tarihi</label>'+dateSel('profil-dogum', S.profil.dogum, false)+'</div>'+
+  '</div></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">📝</div><div><h2>Doktor için notlar</h2></div></div><textarea id="notlar" rows="4" placeholder="Randevular, kullanılan ilaçlar, endişeler...">'+esc(S.profil.notlar)+'</textarea></section>' +
+  '<section class="kart"><div class="kart-baslik"><div class="ikon">💾</div><div><h2>Veriler</h2><div class="kucuk">Veriler bu cihazın tarayıcısında saklanır. Tarayıcı verilerini temizlerseniz kaybolabilir; düzenli yedek alın.</div></div></div>'+
+    '<div class="satir"><button class="btn ikinci" data-action="disa-aktar">Yedek indir (JSON)</button>'+
+    '<button class="btn ikinci" data-action="ice-aktar">Yedekten geri yükle</button>'+
+    '<button class="btn tehlike" data-action="sifirla">Tüm verileri sil</button></div></section>' +
+  '<div class="kart kucuk">Bu uygulama bilgilendirme amaçlıdır ve tıbbi tavsiye değildir. Tanı ve tedavi için doktora başvurun. Acil durumda 112\'yi arayın.</div>';
+}
+
+const SEKMELER = [
+  ['bugun','🏠 Bugün',gBugun],
+  ['asi','💉 Aşılar',gAsi],
+  ['uyku','😴 Uyku',gUyku],
+  ['kayit','🍼 Beslenme & Bakım',gKayit],
+  ['gelisim','🌱 Gelişim',gGelisim],
+  ['hastalik','🩺 Hastalıklar',gHastalik],
+  ['olcum','📏 Ölçümler',gOlcum],
+  ['profil','⚙️ Profil',gProfil]
+];
+
+function render(){
+  $('#menu').innerHTML = SEKMELER.map(s=>'<button data-sekme="'+s[0]+'" class="'+(s[0]===sekme?'aktif':'')+'">'+s[1]+'</button>').join('');
+  $('#ustBilgi').textContent = dogum()
+    ? (S.profil.ad || 'Bebeğiniz') + ' · ' + yasYazi()
+    : 'Başlamak için Profil sekmesinden doğum tarihini girin.';
+  const f = SEKMELER.find(s=>s[0]===sekme)[2];
+  $('#gorunum').innerHTML = f();
+}
+
+/* ============================================================
+   KAYIT İŞLEMLERİ
+   ============================================================ */
+function dsKaydet(id, iso){
+  if(id === 'profil-dogum'){
+    if(iso && iso > yerelTarih(new Date())){ alert('Doğum tarihi bugünden sonra olamaz.'); return render(); }
+    S.profil.dogum = iso;
+  }
+  else if(id.startsWith('asi:')){ const k = id.slice(4); if(iso) S.asi[k] = iso; else delete S.asi[k]; }
+  else if(id.startsWith('ozel-yapildi:')){ const i = Number(id.split(':')[1]); S.ozelAsi[i].yapildi = iso; }
+  else return;
+  kaydet(); render();
+}
+
+function kayitEkle(){
+  const tarih = readDsel('form-kayit');
+  if(!tarih){ alert('Lütfen tarihi tam seçin.'); return; }
+  const tur = $('#k-tur').value;
+  const z = tarih + 'T' + ($('#k-saat').value || '00:00');
+  const not = $('#k-not').value.trim();
+  if(tur === 'Ateş (°C)'){
+    const d = parseFloat(not.replace(',','.'));
+    if(d >= 38) alert('Ateş 38°C ve üzeri. 3 aydan küçük bebeklerde hemen doktora başvurun. Daha büyük bebeklerde de doktorunuzu bugün arayın. Acil durumda 112.');
+  }
+  S.kayit.push({z:z, tur:tur, not:not});
+  kaydet(); render();
+}
+
+function olcumEkle(){
+  const t = readDsel('form-olcum');
+  if(!t){ alert('Lütfen tarihi tam seçin.'); return; }
+  const kilo = $('#o-kilo').value, boy = $('#o-boy').value, bas = $('#o-bas').value;
+  if(!kilo && !boy && !bas){ alert('En az bir ölçüm girin.'); return; }
+  S.olcum.push({t:t, kilo:kilo, boy:boy, bas:bas});
+  kaydet(); render();
+}
+
+function ozelEkle(){
+  const ad = $('#ozel-ad').value.trim();
+  if(!ad){ alert('Aşı adını yazın.'); return; }
+  const tarih = readDsel('form-ozel');
+  S.ozelAsi.push({ad:ad, tarih:tarih, yapildi:'', not:$('#ozel-not').value.trim()});
+  kaydet(); render();
+}
+
+function hatirlatmaEkle(){
+  const ad = $('#h-ad').value.trim();
+  const tip = $('#h-tip').value;
+  const saat = $('#h-saat').value;
+  const aralik = Number($('#h-aralik').value);
+  if(!ad){ alert('Hatırlatma adını yazın.'); return; }
+  if(tip === 'saat' && !saat){ alert('Saat seçin.'); return; }
+  if(tip === 'aralik' && !(aralik >= 1)){ alert('Aralık en az 1 saat olmalı.'); return; }
+  S.hatirlatma.push({ad:ad, tip:tip, saat:saat, aralik:aralik, aktif:true, son: tip==='aralik' ? yerelZaman(new Date()) : ''});
+  kaydet(); render();
+}
+
+function disaAktar(){
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bebek-takip-yedek.json';
+  a.click();
+}
+
+function iceAktar(f){
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const o = JSON.parse(r.result);
+      S = Object.assign(kopya(VARSAYILAN), o);
+      kaydet(); render();
+      alert('Yedek yüklendi.');
+    }catch(err){
+      alert('Dosya okunamadı. Doğru bir yedek dosyası seçin.');
+    }
+  };
+  r.readAsText(f);
+}
+
+/* ============================================================
+   OLAYLAR
+   ============================================================ */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-sekme],[data-git],[data-filtre],[data-sil],[data-action]');
+  if(!t) return;
+  if(t.dataset.sekme){ sekme = t.dataset.sekme; window.scrollTo(0,0); return render(); }
+  if(t.dataset.git){ sekme = t.dataset.git; return render(); }
+  if(t.dataset.filtre){ S.hastaFiltre = t.dataset.filtre; kaydet(); return render(); }
+  if(t.dataset.sil){
+    const p = t.dataset.sil.split(':');
+    if(confirm('Bu kayıt silinsin mi?')){ S[p[0]].splice(Number(p[1]),1); kaydet(); render(); }
+    return;
+  }
+  switch(t.dataset.action){
+    case 'uyku-basla': S.aktifUyku = yerelZaman(new Date()); break;
+    case 'uyku-bitir':
+      if(S.aktifUyku){ S.uyku.push({b:S.aktifUyku, e:yerelZaman(new Date())}); S.aktifUyku = null; }
+      break;
+    case 'kayit-ekle': return kayitEkle();
+    case 'olcum-ekle': return olcumEkle();
+    case 'ozel-ekle': return ozelEkle();
+    case 'hat-ekle': return hatirlatmaEkle();
+    case 'izin-iste':
+      if('Notification' in window){ return Notification.requestPermission().then(()=>render()); }
+      alert('Bu tarayıcı bildirimleri desteklemiyor.'); return;
+    case 'disa-aktar': return disaAktar();
+    case 'ice-aktar': return $('#ice-aktar').click();
+    case 'sifirla':
+      if(confirm('Tüm bebek verileri silinecek. Bu işlem geri alınamaz. Emin misiniz?')){
+        localStorage.removeItem(KEY); S = kopya(VARSAYILAN); kaydet(); render();
+      }
+      return;
+    default: return;
+  }
+  kaydet(); render();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.dpart !== undefined){
+    const c = t.closest('[data-dsel]'); const id = c.dataset.dsel;
+    if(id.startsWith('form-')) return;
+    const p = dselParcalar(c);
+    if(p.every(v=>!v)) return dsKaydet(id, '');
+    if(p.every(v=>v)) return dsKaydet(id, readDsel(id));
+    return;
+  }
+  if(t.dataset.yap !== undefined){ S.yapilacak[t.dataset.yap] = t.checked; }
+  else if(t.dataset.gel !== undefined){ S.gelisim[t.dataset.gel] = t.checked; }
+  else if(t.dataset.hat !== undefined){ S.hatirlatma[Number(t.dataset.hat)].aktif = t.checked; }
+  else if(t.dataset.profil !== undefined){ S.profil[t.dataset.profil] = t.value; }
+  else if(t.id === 'notlar'){ S.profil.notlar = t.value; }
+  else if(t.id === 'ice-aktar'){ return iceAktar(t.files[0]); }
+  else return;
+  kaydet(); render();
+});
+
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+setInterval(hatirlatmaKontrol, 30000);
+hatirlatmaKontrol();
+setTimeout(asiUyarisiKontrol, 1500);
+</script>
+</body>
+</html>
